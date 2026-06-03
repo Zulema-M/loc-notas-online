@@ -1,0 +1,150 @@
+<div class="contenedor-app" [class.dark-theme]="modoOscuro">
+  
+  <div class="editor-vacio" *ngIf="propietarioBloqueado">
+    <div class="contenido-vacio">
+      <span class="icono-vacio">🛑</span>
+      <h3>Acceso No Autorizado</h3>
+      <p>No tienes los permisos necesarios para administrar este bloc de notas.</p>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!propietarioBloqueado">
+    
+    <aside class="sidebar" *ngIf="!esModoInvitado" [class.activo]="sidebarActivo">
+      <div class="header-sidebar">
+        <h2>Mis Notas 📝</h2>
+        <button class="btn-oscuro" (click)="toggleModoOscuro()">
+          {{ modoOscuro ? '☀️ Claro' : '🌙 Oscuro' }}
+        </button>
+      </div>
+
+      <button class="btn-nueva-nota" (click)="nuevaNota()">+ Nueva Nota</button>
+
+      <div class="filtro-categoria-box">
+        <select [(ngModel)]="filtroCategoria" class="select-filtro">
+          <option value="">📁 Todas las categorías</option>
+          <option value="General">General</option>
+          <option value="Trabajo">Trabajo</option>
+          <option value="Estudios">Estudios</option>
+          <option value="Personal">Personal</option>
+        </select>
+      </div>
+
+      <div class="lista-notas">
+        <div class="spinner" *ngIf="cargando && listaNotas.length === 0">Cargando...</div>
+        
+        <div 
+          *ngFor="let nota of notasFiltradas; let i = index" 
+          class="tarjeta-nota"
+          [class.seleccionada]="notaActual?.id === nota.id"
+          (click)="seleccionarNota(nota)"
+          draggable="true"
+          (dragstart)="onDragStart(i)"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop(i)">
+          
+          <div class="info-nota">
+            <h3>{{ nota.titulo || 'Nota sin título' }}</h3>
+            <span class="etiqueta-badge">{{ nota.categoria || 'General' }}</span>
+            <small>{{ nota.fechaActualizacion | date:'dd/MM/yyyy HH:mm' }}</small>
+          </div>
+          <button class="btn-eliminar" (click)="confirmarEliminacion($event, nota.id!)">🗑️</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="area-editor">
+      
+      <div class="editor-vacio" *ngIf="notaPrivadaBloqueada">
+        <div class="contenido-vacio">
+          <span class="icono-vacio">🔒</span>
+          <h3>Acceso Restringido</h3>
+          <p>Esta nota se ha configurado como privada por su propietario.</p>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!notaPrivadaBloqueada">
+        <header class="toolbar">
+          <button *ngIf="!esModoInvitado" class="toggle-sidebar-btn" (click)="sidebarActivo = !sidebarActivo">☰</button>
+
+          <h2 *ngIf="esModoInvitado" class="titulo-invitado">{{ tituloEditor || 'Nota sin título' }}</h2>
+          <input 
+            *ngIf="!!notaActual && !esModoInvitado"
+            type="text" 
+            class="input-titulo" 
+            [(ngModel)]="tituloEditor" 
+            (input)="onCambioContenido()"
+            placeholder="Título de la nota..."
+            [disabled]="!notaActual">
+
+          <span *ngIf="esModoInvitado" class="badge-lectura">👁️ Solo Lectura</span>
+
+          <div class="acciones-editor" *ngIf="notaActual">
+            <ng-container *ngIf="!esModoInvitado">
+              <select class="select-tool" (change)="cambiarAtributo('fontName', $event)">
+                <option value="Arial">Arial</option>
+                <option value="Courier New">Courier</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+              </select>
+
+              <button class="btn-tool" (click)="ejecutarComando('bold')"><b>B</b></button>
+              <button class="btn-tool" (click)="ejecutarComando('italic')"><i>I</i></button>
+              <button class="btn-tool" (click)="ejecutarComando('underline')"><u>U</u></button>
+              <div class="separador"></div>
+              <button class="btn-tool md-btn" (click)="insertarMarkdown('h1')">H1</button>
+              <button class="btn-tool md-btn" (click)="insertarMarkdown('h2')">H2</button>
+              <div class="separador"></div>
+              <button class="btn-compartir" (click)="compartirNota()" [class.compartido]="notaActual.publica">
+                {{ notaActual.publica ? '🔗 Compartida' : '🔒 Compartir' }}
+              </button>
+              <button class="btn-guardar" (click)="guardarNotaManual()">💾 Guardar</button>
+            </ng-container>
+
+            <button class="btn-pdf" (click)="exportarAPDF()">📄 PDF</button>
+          </div>
+        </header>
+
+        <div class="contenedor-principal-editor">
+          <div class="editor-sub-contenedor" *ngIf="notaActual">
+            
+            <div 
+              *ngIf="esModoInvitado"
+              class="editor-editable visor-lectura-pura"
+              [innerHTML]="notaActual.contenido">
+            </div>
+
+            <div 
+              *ngIf="!esModoInvitado"
+              #editorContenido
+              class="editor-editable" 
+              contenteditable="true"
+              (input)="onTextoModificado($event)"
+              placeholder="Escribe algo...">
+            </div>
+
+            <div class="panel-historial" *ngIf="!esModoInvitado">
+              <h4>📋 Historial (Logs)</h4>
+              <ul>
+                <li *ngFor="let log of notaActual.historial">
+                  <small><b>{{log.fecha}}</b>: {{log.accion}}</small>
+                </li>
+              </ul>
+              <div class="autosave-tag">✓ Autosave activo</div>
+            </div>
+
+          </div>
+
+          <div class="editor-vacio" *ngIf="!notaActual && !esModoInvitado">
+            <div class="contenido-vacio">
+              <span class="icono-vacio">📝</span>
+              <h3>¡Bienvenido/a a tu bloc de notas personal!</h3>
+              <p>Selecciona una nota del menú o crea una nueva.</p>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+    </main>
+  </ng-container>
+</div>

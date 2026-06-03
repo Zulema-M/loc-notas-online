@@ -1,0 +1,192 @@
+/* CONFIGURACIÓN DE COLORES Y TEMAS */
+.contenedor-app {
+  --bg-principal: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --bg-tarjeta: #ffffff;
+  --texto-principal: #1e293b;
+  --texto-secundario: #64748b;
+  --borde-color: #e2e8f0;
+  --bg-toolbar: #ffffff;
+  --bg-editor: #ffffff;
+}
+
+.contenedor-app.dark-theme {
+  --bg-principal: #0f172a;
+  --bg-sidebar: #1e293b;
+  --bg-tarjeta: #334155;
+  --texto-principal: #f8fafc;
+  --texto-secundario: #94a3b8;
+  --borde-color: #475569;
+  --bg-toolbar: #1e293b;
+  --bg-editor: #0f172a;
+}
+
+/* ESTRUCTURA GENERAL RESONSIVA */
+.contenedor-app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background-color: var(--bg-principal);
+  color: var(--texto-principal);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* SIDEBAR ESTILOS */
+.sidebar {
+  width: 280px;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--borde-color);
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  transition: all 0.3s ease;
+}
+
+.header-sidebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.header-sidebar h2 { font-size: 1.2rem; margin: 0; }
+
+.btn-oscuro {
+  background: none; border: 1px solid var(--borde-color);
+  padding: 5px 10px; border-radius: 20px; cursor: pointer;
+  color: var(--texto-principal); font-size: 0.8rem;
+}
+
+.btn-nueva-nota {
+  background-color: #2563eb; color: white; border: none;
+  padding: 10px; border-radius: 8px; font-weight: 600;
+  cursor: pointer; margin-bottom: 12px; width: 100%;
+}
+
+.select-filtro, .select-tool-cat {
+  width: 100%; padding: 8px; border-radius: 6px;
+  background: var(--bg-tarjeta); color: var(--texto-principal);
+  border: 1px solid var(--borde-color); margin-bottom: 15px;
+}
+
+.select-tool-cat { width: auto; margin-bottom: 0; margin-left: 10px; }
+
+/* TARJETAS DE NOTAS DRAG & DROP */
+.lista-notas { flex: 1; overflow-y: auto; }
+
+.tarjeta-nota {
+  background-color: var(--bg-tarjeta); border: 1px solid var(--borde-color);
+  padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: grab;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: transform 0.2s;
+}
+
+.tarjeta-nota:active { cursor: grabbing; }
+.tarjeta-nota.seleccionada { border-color: #2563eb; background-color: rgba(37, 99, 235, 0.1); }
+
+.info-nota h3 { margin: 0 0 5px 0; font-size: 0.95rem; }
+.info-nota small { color: var(--texto-secundario); display: block; }
+
+.etiqueta-badge {
+  background-color: #e2e8f0; color: #475569; font-size: 0.7rem;
+  padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-bottom: 4px; display: inline-block;
+}
+body.dark-theme .etiqueta-badge { background-color: #475569; color: #f8fafc; }
+
+.btn-eliminar { background: none; border: none; cursor: pointer; font-size: 1.1rem; }
+
+/* AREA EDITOR */
+.area-editor { flex: 1; display: flex; flex-direction: column; background: var(--bg-principal); }
+
+.toolbar {
+  background-color: var(--bg-toolbar); border-bottom: 1px solid var(--borde-color);
+  padding: 10px 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+
+.input-titulo {
+  background: none; border: none; color: var(--texto-principal);
+  font-size: 1.2rem; font-weight: bold; flex: 1; outline: none; min-width: 150px;
+}
+
+.acciones-editor { display: flex; gap: 6px; align-items: center; }
+
+.select-tool, .btn-tool {
+  background-color: var(--bg-sidebar); border: 1px solid var(--borde-color);
+  color: var(--texto-principal); border-radius: 4px; padding: 6px; cursor: pointer;
+}
+
+.separador { width: 1px; height: 20px; background: var(--borde-color); margin: 0 4px; }
+
+.md-btn { color: #16a34a; font-weight: bold; }
+
+.btn-compartir {
+  background-color: #8e44ad; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;
+}
+.btn-compartir.compartido { background-color: #361492; }
+
+.btn-pdf { background-color: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.btn-guardar { background-color: #2ecc71; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+
+/* CONTENEDOR PRINCIPAL INTERNO (EDITOR + PANEL LOGS) */
+.contenedor-principal-editor { flex: 1; display: flex; position: relative; }
+.editor-sub-contenedor { display: flex; width: 100%; height: 100%; }
+
+.editor-editable {
+  flex: 1; padding: 20px; font-size: 1.05rem; outline: none;
+  background-color: var(--bg-editor); overflow-y: auto; line-height: 1.6;
+}
+
+/* PANEL DE LOGS E HISTORIAL */
+.panel-historial {
+  width: 220px; background-color: var(--bg-sidebar);
+  border-left: 1px solid var(--borde-color); padding: 15px;
+  display: flex; flex-direction: column; overflow-y: auto;
+}
+.panel-historial h4 { margin: 0 0 10px 0; font-size: 0.9rem; color: var(--texto-secundario); }
+.panel-historial ul { list-style: none; padding: 0; margin: 0; font-size: 0.8rem; }
+.panel-historial li { padding: 4px 0; border-bottom: 1px dashed var(--borde-color); color: var(--texto-principal); }
+
+.autosave-tag {
+  margin-top: auto; font-size: 0.75rem; color: #2abc68; font-weight: bold; text-align: center;
+}
+
+/* PANTALLA DE BIENVENIDA VACIA Y BLOQUEOS */
+.editor-vacio { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+.contenido-vacio .icono-vacio { font-size: 3.5rem; display: block; margin-bottom: 10px; }
+.contenido-vacio p { color: var(--texto-secundario); font-size: 0.95rem; }
+
+.toggle-sidebar-btn { display: none; background: none; border: none; font-size: 1.4rem; color: var(--texto-principal); cursor: pointer; }
+
+/* CLASES EXTRAS PARA MODO INVITADO COMPARTIDO */
+.titulo-invitado {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  margin: 0 15px 0 0;
+}
+
+.badge-lectura {
+  background-color: #f39c12;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-right: 15px;
+  display: inline-block;
+}
+
+.visor-lectura-pura {
+  border: none !important;
+  outline: none !important;
+  user-select: text;
+}
+
+/* RESPONSIVO MÓVIL */
+@media (max-width: 768px) {
+  .toggle-sidebar-btn { display: block; }
+  .sidebar { position: absolute; left: -280px; top: 0; bottom: 0; z-index: 10; }
+  .sidebar.activo { left: 0; }
+  .panel-historial { display: none; }
+}
